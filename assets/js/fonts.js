@@ -23,7 +23,7 @@ async function loadFonts() {
             const box = document.createElement('div');
             box.className = 'banner-box banner-image-box';
             box.dataset.search = `${font.name} ${font.description || ''}`.toLowerCase();
-            const upperName = font.name.toUpperCase();
+            const upperName = font.name.toUpperCase().replaceAll(' ', '-');
             const filename = `${upperName}.ttf`;
             const preview = document.createElement('img');
             // using svg cuz why not

@@ -29,7 +29,8 @@ async function ensureScriptFont(name) {
     if (!fontLoads.has(name)) {
         fontLoads.set(name, (async () => {
             try {
-                const url = new URL(`assets/fonts/${name.toUpperCase()}.ttf`, new URL(siteRoot, location.href));
+                const filename = name.toUpperCase().replaceAll(' ', '-');
+                const url = new URL(`assets/fonts/${filename}.ttf`, new URL(siteRoot, location.href));
                 const font = new FontFace(name, `url(${url})`);
                 await font.load();
                 document.fonts.add(font);

@@ -19,6 +19,11 @@
         "description": "Source: **wuwa.huijiwiki.com**\nIntroduced in **2.4**\nUsed in **Septimont**"
     },
     {
+        "name": "New Federation",
+        "missingGlyphs": "0123456789",
+        "description": "Source: **鸟居枫 (Torii Kaede)**\nIntroduced in **3.8**"
+    },
+    {
         "name": "Lahai-Roi",
         "description": "Source: **Solaris Archives**\nIntroduced in **3.0** (technically **2.8** in Honami)\nUsed in **Lahai-Roi**, a lot of **UI elements** and **events**"
     }
