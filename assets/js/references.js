@@ -59,7 +59,7 @@ function renderBody(entry) {
     const renderer = new window.marked.Renderer();
     renderer.html = ({ text }) => escapeHtml(text);
     const parsed = new DOMParser().parseFromString(
-        window.marked.parse(entry.body, { renderer }),
+        window.marked.parse(entry.refBody, { renderer }),
         'text/html'
     );
     const allowedTags = new Set([
@@ -110,7 +110,7 @@ function renderBody(entry) {
                     figure.appendChild(button);
                     target.appendChild(figure);
                 }
-                button.setAttribute('aria-label', `View ${alt || entry.title} fullscreen`);
+                button.setAttribute('aria-label', `View ${alt || entry.name} fullscreen`);
                 const image = document.createElement('img');
                 image.src = src;
                 image.alt = alt;
@@ -153,21 +153,22 @@ function renderBody(entry) {
 }
 
 function createReference(entry) {
-    const statusIndex = entry.status;
+    const statusIndex = entry.refStatus;
     const status = statuses[statusIndex];
-    const tagsList = entry.tags;
+    const tagsList = entry.refTags;
     const card = document.createElement('article');
     card.className = 'ref-card';
-    card.dataset.search = `${entry.title} ${entry.desc || ''} ${status} ${tagsList.join(' ')}`.toLowerCase();
+    card.dataset.game = entry.game;
+    card.dataset.search = `${entry.name} ${entry.refDesc} ${status} ${tagsList.join(' ')}`.toLowerCase();
 
     const title = document.createElement('h2');
-    title.textContent = entry.title;
+    title.textContent = entry.name;
     card.appendChild(title);
 
-    if (entry.desc) {
+    if (entry.refDesc) {
         const description = document.createElement('p');
         description.className = 'ref-desc';
-        description.textContent = entry.desc;
+        description.textContent = entry.refDesc;
         card.appendChild(description);
     }
 
@@ -205,39 +206,59 @@ function createReference(entry) {
 async function loadReferences() {
     const container = document.getElementById('ref-container');
     const searchInput = document.getElementById('ref-search');
-    if (!container || !searchInput) return;
+    const gameSelect = document.getElementById('ref-game');
+    if (!container || !searchInput || !gameSelect) return;
     try {
-        const response = await fetch('../data/references.json');
-        if (!response.ok) throw new Error(`ref json invalid ${response.status}`);
-        const references = await response.json();
-        if (!Array.isArray(references) || references.some(entry =>
-            !entry || typeof entry.title !== 'string' || typeof entry.body !== 'string' ||
-            !/^[\w.-]+\.md$/.test(entry.body) || typeof entry.desc !== 'string' ||
-            ![0, 1].includes(entry.show) ||
-            !Number.isInteger(entry.status) || entry.status < 0 || entry.status >= statuses.length ||
-            !Array.isArray(entry.tags) ||
-            entry.tags.some(tag => typeof tag !== 'string')
+        const response = await fetch('../data/games.json');
+        if (!response.ok) throw new Error(`games.json invalid ${response.status}`);
+        const entries = await response.json();
+        if (!Array.isArray(entries) || entries.some(entry =>
+            !entry || typeof entry.name !== 'string' || typeof entry.game !== 'string' ||
+            ![0, 1].includes(entry.refShow) || typeof entry.refFile !== 'string' ||
+            (entry.refFile && !/^[\w.-]+\.md$/.test(entry.refFile)) ||
+            !Number.isInteger(entry.refStatus) || entry.refStatus < 0 || entry.refStatus >= statuses.length ||
+            typeof entry.refDesc !== 'string' || !Array.isArray(entry.refTags) ||
+            entry.refTags.some(tag => typeof tag !== 'string')
         )) {
-            throw new Error('ref json invalid');
+            throw new Error('games.json invalid');
         }
 
-        const entries = await Promise.all(references.filter(entry => entry.show === 1).map(async entry => {
-            const bodyResponse = await fetch(`./entries/${encodeURIComponent(entry.body)}`);
-            if (!bodyResponse.ok) throw new Error(`Could not load ${entry.body}: ${bodyResponse.status}`);
-            return { ...entry, body: await bodyResponse.text() };
+        const referenceEntries = entries.filter(entry => entry.refFile && entry.refShow === 1);
+        const games = [...new Set(['Wuthering Waves', ...referenceEntries.map(entry => entry.game)])];
+        gameSelect.replaceChildren(...games.map(game => {
+            const option = document.createElement('option');
+            option.value = game;
+            option.textContent = game;
+            return option;
         }));
+        gameSelect.value = 'Wuthering Waves';
 
-        const cards = entries.map(createReference);
+        const loadedReferences = await Promise.all(referenceEntries
+            .sort((a, b) => (a.refTags[0] || '').localeCompare(
+                b.refTags[0] || '',
+                undefined,
+                { numeric: true, sensitivity: 'base' }
+            ))
+            .map(async entry => {
+                const bodyResponse = await fetch(`./entries/${encodeURIComponent(entry.refFile)}`);
+                if (!bodyResponse.ok) throw new Error(`Could not load ${entry.refFile}: ${bodyResponse.status}`);
+                return { ...entry, refBody: await bodyResponse.text() };
+            }));
+
+        const cards = loadedReferences.map(createReference);
         container.replaceChildren(...cards);
         setupImageViewer(container);
-        searchInput.oninput = () => {
+        const applyFilters = () => {
             const query = searchInput.value.toLowerCase().trim();
             cards.forEach(card => {
-                card.hidden = !card.dataset.search.includes(query);
+                card.hidden = !card.dataset.search.includes(query) || card.dataset.game !== gameSelect.value;
             });
         };
+        searchInput.addEventListener('input', applyFilters);
+        gameSelect.addEventListener('change', applyFilters);
+        applyFilters();
     } catch (error) {
-        console.error('This should not happen unless i made a typo in references.json which can happen sorry', error);
+        console.error('Failed to load reference data from games.json or a referenced Markdown file.', error);
         container.textContent = 'Woops, something went wrong while loading the references. Please make a issue on Github.';
     }
 }

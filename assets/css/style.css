@@ -21,6 +21,11 @@
     --font-family: Segoe UI, Verdana, Open Sans, sans-serif;
     --transition: background-color 0.2s ease;
 }
+@font-face {
+    font-family: "New Federation";
+    src: url("../fonts/NEW-FEDERATION.ttf") format("truetype");
+    font-display: swap;
+}
 body {
     font-family: var(--font-family);
     font-size: 1rem;
@@ -44,7 +49,7 @@ a:not(.header-link) {
     justify-content: center;
 }
 .header-title {
-    font-size: 2rem;
+    font-size: 1.7rem;
     color: var(--text-primary);
 }
 .header-link, .header-link:hover {
@@ -61,14 +66,47 @@ a:not(.header-link) {
     margin-bottom: 16px;
 }
 .header-banner {
-    padding: 4px 12px;
-    text-align: center;
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    padding: 8px 16px;
+    text-align: left;
+    width: 100%;
 }
-/* Header > subtitle */
+.header-brand {
+    flex-shrink: 0;
+}
+/* Flavor text underneath header*/
 .header-banner p {
-    font-size: 0.9rem;
+    font-family: "New Federation", var(--font-family);
+    font-size: 2.04rem;
     color: var(--text-subtle);
+    margin: 4px 0 0;
     white-space: pre-line;
+}
+.site-nav {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: flex-end;
+}
+.site-nav a {
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    padding: 8px;
+    text-decoration: none;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+.site-nav a:hover {
+    background-color: var(--bg-lighter);
+}
+.site-nav a:focus-visible {
+    outline: 2px solid var(--text-link);
+    outline-offset: 2px;
 }
 /* Footer */
 .footer-banner {
@@ -93,6 +131,82 @@ a:not(.header-link) {
     flex-direction: column;
     align-items: center;
     gap: 8px;
+}
+.selector-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+}
+.multi-selector-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 560px;
+    width: 100%;
+}
+.selector-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.multi-selector-row .selector-group {
+    width: 100%;
+}
+.script-checkbox-list {
+    box-sizing: border-box;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    width: 100%;
+}
+.script-checkbox-option {
+    align-items: center;
+    background-color: var(--bg-light);
+    border: 1px solid var(--bg-lighter);
+    border-radius: var(--border-radius);
+    box-sizing: border-box;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    gap: 6px;
+    padding: 8px 10px;
+    transition: var(--transition);
+}
+.script-checkbox-option:hover,
+.script-checkbox-option:has(input:checked) {
+    background-color: var(--bg-lighter);
+}
+.script-checkbox-option:has(input:checked) {
+    border-color: var(--text-subtle);
+}
+.script-checkbox-option input:focus-visible {
+    outline: 2px solid var(--text-link);
+    outline-offset: 2px;
+}
+.script-checkbox-option input {
+    accent-color: var(--text-link);
+    margin: 0;
+}
+.script-output-list {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    max-width: var(--max-content-width);
+    width: 100%;
+}
+.script-output-panel {
+    min-width: 0;
+}
+.script-panel-title {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    margin: 0 0 8px;
+}
+.script-output-list .output-grid {
+    margin-bottom: 0;
+    max-width: none;
 }
 .btn-container {
     margin-top: 6px;
@@ -164,11 +278,13 @@ a:not(.header-link) {
 }
 /* Output */
 .output-grid {
+    box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
     gap: 1px;
     align-content: flex-start;
     min-height: 32px;
+    max-width: var(--max-content-width);
     padding: 20px 15px;
     background-color: var(--bg-light);
     border-radius: var(--border-radius);
@@ -319,6 +435,7 @@ background-color: var(--bg-dark);
     color: var(--text-subtle);
 }
 .banner-image-box-link {
+    align-self: flex-start;
     margin-top: auto;
 }
 /* References */
@@ -541,6 +658,14 @@ background-color: var(--bg-dark);
 }
 /* Mobile stuff */
 @media (max-width: 520px) {
+    .header-banner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .site-nav {
+        justify-content: flex-start;
+    }
     .ref-card {
         padding: 12px;
     }

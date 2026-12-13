@@ -1,5 +1,18 @@
 [
     {
+      "date": "2026-12-13",
+      "version": "2.0",
+      "changes": [
+        "Added a **Multi** page to compare scripts",
+        "Added a **Game** selector on all pages",
+        "Updated **site navigation and header**",
+        "Fixed some funny issues with **CSS** where\nthe **output grid** would not stretch properly",
+        "Updated references page",
+        "Consolidated all data into **1 JSON file**\nfor easier maintenance",
+        "As a side note, **references** page take a\nlong time to make so I decided to not put\nevery entry in there."
+      ]
+    },
+    {
     "date": "2026-11-17",
     "version": "1.2",
     "changes": [

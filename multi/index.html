@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Embed Metadata -->
+<meta property="og:title" content="Translit Tool - Multi-Script">
+<meta property="og:description" content="Compare text across multiple scripts">
+<meta property="og:url" content="https://qubit69.github.io/ww-transliterator/multi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Translit tool">
+<meta property="og:image" content="https://qubit69.github.io/ww-transliterator/assets/images/embed.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="twitter:card" content="summary_large_image">
+
+    <title>Translit Tool - Multi-Script</title>
+    <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <script src="../assets/js/app.js" defer></script>
+    <script src="../assets/js/multi.js" defer></script>
+</head>
+<body>
+    <!-- Header -->
+    <div id="header-placeholder"></div>
+
+    <div class="controls">
+        <div class="banner-box">Type text below and check scripts to compare how they render</div>
+        <div class="selector-row multi-selector-row">
+            <div class="selector-group">
+                <label for="multi-game-select">Game</label>
+                <select id="multi-game-select" class="selector" title="Adjust current game"></select>
+            </div>
+            <div class="selector-group">
+                <span id="multi-script-label">Scripts</span>
+                <div id="multi-script-select" class="script-checkbox-list" role="group" aria-labelledby="multi-script-label"></div>
+            </div>
+        </div>
+        <div class="btn-container">
+            <button type="button" id="multi-toggle-bg-btn" class="btn">Change BG</button>
+            <button type="button" id="multi-backspace-btn" class="btn btn-danger" title="Delete last character">
+                <img src="../assets/images/del.svg" class="btn-icon" alt="">
+            </button>
+        </div>
+    </div>
+
+    <textarea id="multi-output-area" class="textinput" placeholder="Text goes here..."></textarea>
+    <div id="multi-output-grid" class="script-output-list"></div>
+
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+</body>
+</html>

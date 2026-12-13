@@ -2,9 +2,9 @@ const GRID_CHARS = "QWERTYUIOPASDFGHJKLZXCVBNM";
 const scripts = {};
 const fontLoads = new Map();
 const unknownImg = 'assets/images/placeholders/unknown.png';
-const isSubpage = /\/(?:fonts|references)(?:\/index\.html)?\/?$/.test(window.location.pathname);
+const isSubpage = /\/(?:fonts|references|multi)(?:\/index\.html)?\/?$/.test(window.location.pathname);
 const siteRoot = isSubpage
-    ? window.location.pathname.replace(/(?:fonts|references)(?:\/index\.html)?\/?$/, '')
+    ? window.location.pathname.replace(/(?:fonts|references|multi)(?:\/index\.html)?\/?$/, '')
     : './';
 
 function appendFormattedText(container, text) {
@@ -46,9 +46,10 @@ async function ensureScriptFont(name) {
 // Load fallback image
 function createImg(src, alt = "") {
     const img = document.createElement('img');
-    img.src = src;
+    const rootUrl = new URL(siteRoot, location.href);
+    img.src = new URL(src, rootUrl).href;
     img.alt = alt;
-    img.onerror = () => img.src = unknownImg;
+    img.onerror = () => img.src = new URL(unknownImg, rootUrl).href;
     return img;
 }
 
@@ -110,6 +111,7 @@ async function initSharedPage() {
 // Init the tile grid
 async function initTranslit() {
     const ui = {
+        gameSelect: document.getElementById('game-select'),
         select: document.getElementById('script-select'),
         grid: document.getElementById('tile-grid'),
         input: document.getElementById('output-area'),
@@ -118,12 +120,19 @@ async function initTranslit() {
         gridButton: document.getElementById('toggle-grid-btn'),
         backspaceButton: document.getElementById('backspace-btn')
     };
-    if (!ui.select) return;
+    if (!ui.gameSelect || !ui.select) return;
 
     try {
-        const response = await fetch(`${siteRoot}data/fonts.json`);
-        if (!response.ok) throw new Error(`Could not load fonts.json: ${response.status}`);
-        (await response.json()).forEach(font => scripts[font.name] = font);
+        const response = await fetch(`${siteRoot}data/games.json`);
+        if (!response.ok) throw new Error(`Could not load games.json: ${response.status}`);
+        const entries = await response.json();
+        if (!Array.isArray(entries) || entries.some(entry =>
+            !entry || typeof entry.name !== 'string' || typeof entry.game !== 'string' ||
+            typeof entry.hasScript !== 'boolean' || typeof entry.missingGlyphs !== 'string'
+        )) {
+            throw new Error('Invalid games.json');
+        }
+        entries.filter(entry => entry.hasScript).forEach(entry => scripts[entry.name] = entry);
     } catch (error) {
         console.error('Fonts.json:', error);
     }
@@ -192,12 +201,29 @@ async function initTranslit() {
         await updateVisual();
     }
 
-    ui.select.replaceChildren(...Object.keys(scripts).map(name => {
+    const games = [...new Set(Object.values(scripts).map(font => font.game))];
+    ui.gameSelect.replaceChildren(...games.map(game => {
         const option = document.createElement('option');
-        option.value = name;
-        option.textContent = name;
+        option.value = game;
+        option.textContent = game;
         return option;
     }));
+
+    function updateScriptOptions() {
+        const names = Object.keys(scripts).filter(name => scripts[name].game === ui.gameSelect.value);
+        ui.select.replaceChildren(...names.map(name => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            return option;
+        }));
+    }
+
+    updateScriptOptions();
+    ui.gameSelect.onchange = () => {
+        updateScriptOptions();
+        renderGrid();
+    };
     ui.select.onchange = renderGrid;
     ui.input.oninput = updateVisual;
     ui.backspaceButton.addEventListener('click', () => {

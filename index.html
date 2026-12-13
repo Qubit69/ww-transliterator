@@ -10,8 +10,8 @@
 <meta property="og:url" content="https://qubit69.github.io/ww-transliterator/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Translit tool">
-<meta property="og:image" content="https://qubit69.github.io/ww-transliterator/assets/images/embed.png">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image" content="https://qubit69.github.io/ww-transliterator/assets/images/embed.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="twitter:card" content="summary_large_image">
@@ -26,12 +26,19 @@
     <div id="header-placeholder"></div>
 
     <div class="controls">
-    <div class="banner-box">Press the tiles to insert text. You can also type it in!<br>
-    Greyed out tiles are not in the selected script</div>
-        <label for="script-select">Current Script</label>
-        <br>
-        <select id="script-select" class="selector" title="Adjust current script">
-        </select>
+
+        <div class="selector-row">
+            <div class="selector-group">
+                <label for="game-select">Game</label>
+                <select id="game-select" class="selector" title="Adjust current game">
+                </select>
+            </div>
+            <div class="selector-group">
+                <label for="script-select">Script</label>
+                <select id="script-select" class="selector" title="Adjust current script">
+                </select>
+            </div>
+        </div>
         <div class="btn-container">
             <button type="button" id="toggle-bg-btn" class="btn">Change BG</button>
             <button type="button" id="toggle-grid-btn" class="btn">Hide Tiles</button>
@@ -39,6 +46,8 @@
             <img src="assets/images/del.svg" class="btn-icon" alt=""></button>
         </div>
     </div>
+        <div class="banner-box">Press the tiles to insert text. You can also type it in!<br>
+    Greyed out tiles are missing from that script</div>
 
     <textarea id="output-area" class="textinput" placeholder="Text goes here..."></textarea>
     <div id="output-grid" class="output-grid"></div>
