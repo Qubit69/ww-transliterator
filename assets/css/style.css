@@ -108,6 +108,14 @@ a:not(.header-link) {
     outline: 2px solid var(--text-link);
     outline-offset: 2px;
 }
+.nav-link-with-badge {
+    position: relative;
+}
+.nav-badge {
+    left: 25%;
+    position: absolute;
+    top: -24px;
+}
 /* Footer */
 .footer-banner {
     padding: 4px 8px;
@@ -657,7 +665,7 @@ background-color: var(--bg-dark);
     z-index: 1;
 }
 /* Mobile stuff */
-@media (max-width: 520px) {
+@media (max-width: 576px) {
     .header-banner {
         align-items: flex-start;
         flex-direction: column;
@@ -666,6 +674,18 @@ background-color: var(--bg-dark);
     .site-nav {
         justify-content: flex-start;
     }
+    .nav-link-with-badge {
+        align-items: center;
+        display: inline-flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .nav-badge {
+        order: -1;
+        position: static;
+    }
+}
+@media (max-width: 520px) {
     .ref-card {
         padding: 12px;
     }
