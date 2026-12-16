@@ -16,6 +16,8 @@ Features:
 
 > Downloadable fonts for personal use
 
+> Interface available in English, Japanese, and Simplified Chinese
+
 > References from where these scripts may originate/How they were deciphered (WIP)
 
 > Scripts from:

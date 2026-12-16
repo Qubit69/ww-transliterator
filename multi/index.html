@@ -16,9 +16,10 @@
 <meta property="og:image:height" content="630">
 <meta property="twitter:card" content="summary_large_image">
 
-    <title>Translit Tool - Multi-Script</title>
+    <title data-i18n="page.multi">Translit Tool - Multi-Script</title>
     <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../assets/css/style.css">
+    <script src="../assets/js/i18n.js" defer></script>
     <script src="../assets/js/app.js" defer></script>
     <script src="../assets/js/multi.js" defer></script>
 </head>
@@ -27,26 +28,26 @@
     <div id="header-placeholder"></div>
 
     <div class="controls">
-        <div class="banner-box">Type text below and check scripts to compare how they render</div>
+        <div class="banner-box" data-i18n="multi.instructions">Type text below and check scripts to compare how they render</div>
         <div class="selector-row multi-selector-row">
             <div class="selector-group">
-                <label for="multi-game-select">Game</label>
-                <select id="multi-game-select" class="selector" title="Adjust current game"></select>
+                <label for="multi-game-select" data-i18n="common.game">Game</label>
+                <select id="multi-game-select" class="selector" data-i18n-title="common.adjustGame"></select>
             </div>
             <div class="selector-group">
-                <span id="multi-script-label">Scripts</span>
+                <span id="multi-script-label" data-i18n="common.scripts">Scripts</span>
                 <div id="multi-script-select" class="script-checkbox-list" role="group" aria-labelledby="multi-script-label"></div>
             </div>
         </div>
         <div class="btn-container">
-            <button type="button" id="multi-toggle-bg-btn" class="btn">Change BG</button>
-            <button type="button" id="multi-backspace-btn" class="btn btn-danger" title="Delete last character">
+            <button type="button" id="multi-toggle-bg-btn" class="btn" data-i18n="common.changeBg">Change BG</button>
+            <button type="button" id="multi-backspace-btn" class="btn btn-danger" data-i18n-title="common.deleteCharacter">
                 <img src="../assets/images/del.svg" class="btn-icon" alt="">
             </button>
         </div>
     </div>
 
-    <textarea id="multi-output-area" class="textinput" placeholder="Text goes here..."></textarea>
+    <textarea id="multi-output-area" class="textinput" data-i18n-placeholder="common.textPlaceholder" placeholder="Text goes here..."></textarea>
     <div id="multi-output-grid" class="script-output-list"></div>
 
     <!-- Footer -->

@@ -103,6 +103,32 @@
         "refTags": ["1.1", "Mt. Firmament", "Sonoro Sphere", "SkyArk"],
         "fontDesc": ""
     },
+        {
+        "name": "Silver Palace 1",
+        "game": "Silver Palace",
+        "hasScript": true,
+        "hasFont": true,
+        "missingGlyphs": "",
+        "refShow": 0,
+        "refFile": "",
+        "refStatus": 0,
+        "refDesc": "Short descriptor",
+        "refTags": [""],
+        "fontDesc": "Source: **@Marloncha**\nIntroduced in **1.0**"
+    },
+            {
+        "name": "Silver Palace Alchemy",
+        "game": "Silver Palace",
+        "hasScript": true,
+        "hasFont": true,
+        "missingGlyphs": "QYPJKZXCVB",
+        "refShow": 0,
+        "refFile": "",
+        "refStatus": 0,
+        "refDesc": "Short descriptor",
+        "refTags": [""],
+        "fontDesc": "Source: **@Marloncha**\nIntroduced in **1.0**"
+    },
     {
         "name": "example-entry",
         "game": "test",

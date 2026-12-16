@@ -5,6 +5,13 @@ const statuses = [
     'Partially deciphered',
     'Fully deciphered'
 ];
+const statusTranslationKeys = [
+    'references.status.unknown',
+    'references.status.undeciphered',
+    'references.status.filler',
+    'references.status.partial',
+    'references.status.complete'
+];
 
 function escapeHtml(value) {
     return String(value).replace(/[&<>]/g, char => ({
@@ -17,13 +24,13 @@ function escapeHtml(value) {
 function setupImageViewer(container) {
     const dialog = document.createElement('dialog');
     dialog.className = 'ref-image-viewer';
-    dialog.setAttribute('aria-label', 'Image preview');
+    dialog.dataset.i18nAriaLabel = 'references.imagePreview';
 
     const closeButton = document.createElement('button');
     closeButton.type = 'button';
     closeButton.className = 'ref-image-viewer-close btn btn-danger';
-    closeButton.title = 'Close image';
-    closeButton.setAttribute('aria-label', 'Close image');
+    closeButton.dataset.i18nTitle = 'references.closeImage';
+    closeButton.dataset.i18nAriaLabel = 'references.closeImage';
     const closeIcon = document.createElement('img');
     closeIcon.src = new URL('../assets/images/del.svg', document.baseURI).href;
     closeIcon.className = 'btn-icon';
@@ -110,7 +117,7 @@ function renderBody(entry) {
                     figure.appendChild(button);
                     target.appendChild(figure);
                 }
-                button.setAttribute('aria-label', `View ${alt || entry.name} fullscreen`);
+                button.dataset.i18nAriaLabel = 'references.viewImage';
                 const image = document.createElement('img');
                 image.src = src;
                 image.alt = alt;
@@ -154,16 +161,53 @@ function renderBody(entry) {
 
 function createReference(entry) {
     const statusIndex = entry.refStatus;
-    const status = statuses[statusIndex];
+    const status = t(statusTranslationKeys[statusIndex]);
     const tagsList = entry.refTags;
+    const slug = entry.refFile.replace(/\.md$/, '');
     const card = document.createElement('article');
     card.className = 'ref-card';
     card.dataset.game = entry.game;
-    card.dataset.search = `${entry.name} ${entry.refDesc} ${status} ${tagsList.join(' ')}`.toLowerCase();
+    card.dataset.shareSlug = slug;
+    card.dataset.search = `${entry.name} ${slug} ${entry.refDesc} ${status} ${tagsList.join(' ')}`.toLowerCase();
 
+    const header = document.createElement('div');
+    header.className = 'ref-card-header';
     const title = document.createElement('h2');
     title.textContent = entry.name;
-    card.appendChild(title);
+    header.appendChild(title);
+
+    const shareButton = document.createElement('button');
+    shareButton.type = 'button';
+    shareButton.className = 'btn ref-share-button';
+    shareButton.dataset.i18n = 'references.share';
+    shareButton.dataset.i18nTitle = 'references.shareLink';
+    shareButton.dataset.i18nAriaLabel = 'references.shareLink';
+    shareButton.textContent = t('references.share');
+    shareButton.title = t('references.shareLink');
+    shareButton.setAttribute('aria-label', t('references.shareLink'));
+    shareButton.addEventListener('click', async () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('q', slug);
+        url.searchParams.set('g', entry.game);
+
+        try {
+            await navigator.clipboard.writeText(url.href);
+        } catch {
+        }
+
+        shareButton.dataset.i18n = 'references.linkCopied';
+        shareButton.textContent = t('references.linkCopied');
+        shareButton.title = t('references.linkCopied');
+        shareButton.setAttribute('aria-label', t('references.linkCopied'));
+        window.setTimeout(() => {
+            shareButton.dataset.i18n = 'references.share';
+            shareButton.textContent = t('references.share');
+            shareButton.title = t('references.shareLink');
+            shareButton.setAttribute('aria-label', t('references.shareLink'));
+        }, 3000);
+    });
+    header.appendChild(shareButton);
+    card.appendChild(header);
 
     if (entry.refDesc) {
         const description = document.createElement('p');
@@ -176,6 +220,7 @@ function createReference(entry) {
     metadata.className = 'ref-meta';
     const statusLabel = document.createElement('span');
     statusLabel.className = `ref-status status-${statusIndex}`;
+    statusLabel.dataset.i18n = statusTranslationKeys[statusIndex];
     statusLabel.textContent = status;
     metadata.appendChild(statusLabel);
     card.appendChild(metadata);
@@ -209,6 +254,7 @@ async function loadReferences() {
     const gameSelect = document.getElementById('ref-game');
     if (!container || !searchInput || !gameSelect) return;
     try {
+        await i18nReady;
         const response = await fetch('../data/games.json');
         if (!response.ok) throw new Error(`games.json invalid ${response.status}`);
         const entries = await response.json();
@@ -248,6 +294,19 @@ async function loadReferences() {
         const cards = loadedReferences.map(createReference);
         container.replaceChildren(...cards);
         setupImageViewer(container);
+        applyTranslations();
+        const params = new URL(window.location.href).searchParams;
+        const initialQuery = params.get('q');
+        const initialGame = params.get('g');
+        if (initialGame && games.includes(initialGame)) gameSelect.value = initialGame;
+        if (initialQuery) {
+            const exactCard = cards.find(card =>
+                card.dataset.shareSlug.toLowerCase() === initialQuery.toLowerCase().trim()
+            );
+            if (exactCard) gameSelect.value = exactCard.dataset.game;
+        }
+        if (initialQuery) searchInput.value = initialQuery;
+
         const applyFilters = () => {
             const query = searchInput.value.toLowerCase().trim();
             cards.forEach(card => {
@@ -256,10 +315,23 @@ async function loadReferences() {
         };
         searchInput.addEventListener('input', applyFilters);
         gameSelect.addEventListener('change', applyFilters);
+        cards.forEach(card => card.addEventListener('references-filter', applyFilters));
         applyFilters();
+
+        if (initialQuery) {
+            requestAnimationFrame(() => {
+                const exactCard = cards.find(card =>
+                    card.dataset.shareSlug.toLowerCase() === initialQuery.toLowerCase().trim()
+                );
+                (exactCard || cards.find(card => !card.hidden))?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+        }
     } catch (error) {
         console.error('Failed to load reference data from games.json or a referenced Markdown file.', error);
-        container.textContent = 'Woops, something went wrong while loading the references. Please make a issue on Github.';
+        setTranslatedText(container, 'references.loadError');
     }
 }
 

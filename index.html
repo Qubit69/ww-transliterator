@@ -16,9 +16,10 @@
 <meta property="og:image:height" content="630">
 <meta property="twitter:card" content="summary_large_image">
 
-    <title>Translit Tool</title>
+    <title data-i18n="page.home">Translit Tool</title>
     <link rel="icon" href="assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/i18n.js" defer></script>
     <script src="assets/js/app.js" defer></script>
 </head>
 <body>
@@ -29,27 +30,28 @@
 
         <div class="selector-row">
             <div class="selector-group">
-                <label for="game-select">Game</label>
-                <select id="game-select" class="selector" title="Adjust current game">
+                <label for="game-select" data-i18n="common.game">Game</label>
+                <select id="game-select" class="selector" data-i18n-title="common.adjustGame">
                 </select>
             </div>
             <div class="selector-group">
-                <label for="script-select">Script</label>
-                <select id="script-select" class="selector" title="Adjust current script">
+                <label for="script-select" data-i18n="common.script">Script</label>
+                <select id="script-select" class="selector" data-i18n-title="common.adjustScript">
                 </select>
             </div>
         </div>
         <div class="btn-container">
-            <button type="button" id="toggle-bg-btn" class="btn">Change BG</button>
-            <button type="button" id="toggle-grid-btn" class="btn">Hide Tiles</button>
-            <button type="button" id="backspace-btn" class="btn btn-danger" title="Delete Tile">
+            <button type="button" id="toggle-bg-btn" class="btn" data-i18n="common.changeBg">Change BG</button>
+            <button type="button" id="toggle-case-btn" class="btn" data-i18n="common.caps">Caps</button>
+            <button type="button" id="toggle-grid-btn" class="btn" data-i18n="common.hideTiles">Hide Tiles</button>
+            <button type="button" id="backspace-btn" class="btn btn-danger" data-i18n-title="common.deleteTile">
             <img src="assets/images/del.svg" class="btn-icon" alt=""></button>
         </div>
     </div>
-        <div class="banner-box">Press the tiles to insert text. You can also type it in!<br>
-    Greyed out tiles are missing from that script</div>
+        <div class="banner-box"><span data-i18n="home.instructions">Press the tiles to insert text. You can also type it in!</span><br>
+    <span data-i18n="home.missingGlyphs">Greyed out tiles are missing from that script</span></div>
 
-    <textarea id="output-area" class="textinput" placeholder="Text goes here..."></textarea>
+    <textarea id="output-area" class="textinput" data-i18n-placeholder="common.textPlaceholder" placeholder="Text goes here..."></textarea>
     <div id="output-grid" class="output-grid"></div>
     <div id="tile-grid" class="tile-grid"></div>
 

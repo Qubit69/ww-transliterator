@@ -16,9 +16,10 @@
 <meta property="og:image:height" content="630">
 <meta property="twitter:card" content="summary_large_image">
 
-    <title>Translit Tool - References</title>
+    <title data-i18n="page.references">Translit Tool - References</title>
     <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../assets/css/style.css">
+    <script src="../assets/js/i18n.js" defer></script>
     <script src="../assets/js/app.js" defer></script>
     <script src="../assets/js/vendor/marked.min.js" defer></script>
     <script src="../assets/js/references.js" defer></script>
@@ -29,16 +30,16 @@
 
     <!-- Content -->
         <div class="banner-box">
-            <div class="header-title">References</div>
-            <p>Different in-game scripts. Deciphered and Undeciphered. Click images to zoom</p>
+            <div class="header-title" data-i18n="references.title">References</div>
+            <p data-i18n="references.description">Different in-game scripts. Deciphered and Undeciphered. Click images to zoom</p>
         </div>
-        <div class="banner-box ref-status status-4"><strong>Note:</strong>This page is for reference only, thus not all entries may be complete.</div>
-        <label for="ref-search" class="visually-hidden">Search references</label>
-        <input type="search" id="ref-search" class="font-search" placeholder="Filter by title, body, or tags..." autocomplete="off">
+        <div class="banner-box ref-status status-4"><strong data-i18n="references.noteLabel">Note:</strong><span data-i18n="references.note">This page is for reference only, thus not all entries may be complete.</span></div>
+        <label for="ref-search" class="visually-hidden" data-i18n="references.searchLabel">Search references</label>
+        <input type="search" id="ref-search" class="font-search" data-i18n-placeholder="references.filterPlaceholder" placeholder="Filter by title, body, or tags..." autocomplete="off">
         <select id="ref-game" class="font-search">
             <option value="Wuthering Waves" selected>Wuthering Waves</option>
         </select>
-        <div id="ref-container" class="ref-list" aria-live="polite">Loading...</div>
+        <div id="ref-container" class="ref-list" aria-live="polite"><span data-i18n="references.loading">Loading...</span></div>
 
     <!-- Footer -->
     <div id="footer-placeholder"></div>

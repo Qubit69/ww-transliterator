@@ -4,13 +4,21 @@
             <div class="header-title">Yui's Translit Tool</div>
             <p aria-hidden="true">Yui's Translit Tool</p>
         </a>
-        <nav class="site-nav" aria-label="Main navigation">
-            <a href="./fonts/">Fonts</a>
-            <a href="./references/">References</a>
+        <nav class="site-nav" data-i18n-aria-label="nav.main" aria-label="Main navigation">
+            <a href="./fonts/" data-i18n="nav.fonts">Fonts</a>
+            <a href="./references/" data-i18n="nav.references">References</a>
             <a href="./multi/" class="nav-link-with-badge">
                 <span class="nav-badge ref-tag ref-status status-4">new</span>
-                <span>Compare</span>
+                <span data-i18n="nav.compare">Compare</span>
             </a>
+            <div class="nav-link-with-badge">
+                <span class="nav-badge ref-tag ref-status status-3">WIP</span>
+                <label class="visually-hidden" for="language-select" data-i18n="language.label">Language</label>
+                <select id="language-select" class="selector language-selector" data-i18n-aria-label="language.label" aria-label="Language">
+                    <option value="en">EN</option>
+                    <option value="jp">JP</option>
+                </select>
+            </div>
         </nav>
     </div>
 </header>

@@ -82,21 +82,25 @@ a:not(.header-link) {
 .header-banner p {
     font-family: "New Federation", var(--font-family);
     font-size: 2.04rem;
-    color: var(--text-subtle);
-    margin: 4px 0 0;
+    color: var(--text-muted);
+    margin-top:-20px;
+    margin-bottom:-5px;
     white-space: pre-line;
 }
 .site-nav {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 16px;
+    gap: 8px 4px;
     justify-content: flex-end;
 }
 .site-nav a {
     border-radius: var(--border-radius);
     color: var(--text-primary);
-    padding: 8px;
+    padding-top: 8px;
+    padding-left: 4px;
+    padding-right: 4px;
+    padding-bottom: 8px;
     text-decoration: none;
     transition: var(--transition);
     white-space: nowrap;
@@ -112,9 +116,10 @@ a:not(.header-link) {
     position: relative;
 }
 .nav-badge {
-    left: 25%;
+    left: 50%;
     position: absolute;
-    top: -24px;
+    top: -20px;
+    transform: translateX(-50%);
 }
 /* Footer */
 .footer-banner {
@@ -129,6 +134,21 @@ a:not(.header-link) {
 .footer-banner span, .banner-image-box-desc span {
     font-weight: bold;
     color: var(--text-primary);
+}
+.footer-disclosure {
+    color: var(--text-subtle);
+    font-size: 0.9rem;
+    text-align: left;
+}
+.footer-disclosure summary {
+    color: var(--text-primary);
+    cursor: pointer;
+    font-weight: bold;
+}
+.footer-disclaimer {
+    color: #999;
+    font-size: 0.8rem;
+    text-align: left;
 }
 /* Top buttons */
 .controls, .output-grid, #output-area {
@@ -252,6 +272,9 @@ a:not(.header-link) {
     font-size: 1rem;
     cursor: pointer;
 }
+.language-selector {
+    padding: 8px;
+}
 /* Controls > Buttons */
 .btn {
     background-color: var(--bg-light);
@@ -330,10 +353,10 @@ a:not(.header-link) {
     object-fit: contain;
     opacity: 0.6;
 }
-/* Output > Default Font Char */
+/* Output > Placeholder Font Char */
 .output-grid .default-font-char {
     font-family: var(--font-family);
-    font-size: 1.2rem;
+    font-size: 1.9rem;
     line-height: 32px;
     display: inline-block;
     padding: 0 4px;
@@ -471,6 +494,17 @@ background-color: var(--bg-dark);
     margin: 8px 0;
     overflow: hidden;
     padding: 16px;
+    scroll-margin-top: 16px;
+}
+.ref-card-header {
+    align-items: flex-start;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+.ref-share-button {
+    flex: none;
+    margin-left: auto;
 }
 .ref-card h2 {
     color: var(--text-primary);
@@ -665,14 +699,16 @@ background-color: var(--bg-dark);
     z-index: 1;
 }
 /* Mobile stuff */
-@media (max-width: 576px) {
+@media (max-width: 588px) {
     .header-banner {
         align-items: flex-start;
         flex-direction: column;
         gap: 12px;
     }
     .site-nav {
-        justify-content: flex-start;
+        align-items: flex-end;
+        justify-content: center;
+        width: 100%;
     }
     .nav-link-with-badge {
         align-items: center;
@@ -683,6 +719,7 @@ background-color: var(--bg-dark);
     .nav-badge {
         order: -1;
         position: static;
+        transform: none;
     }
 }
 @media (max-width: 520px) {

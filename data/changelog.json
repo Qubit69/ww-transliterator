@@ -1,4 +1,14 @@
 [
+      {
+      "date": "2026-12-17",
+      "version": "2.1",
+      "changes": [
+        "Added a **JP** translation. Machine translated.\nIncomplete and likely contains errors",
+        "Added **Silver Palace** fonts:\n2 for now by @Marloncha",
+        "Website logo tweaked",
+        "Changelog is now hidden by default"
+      ]
+    },
     {
       "date": "2026-12-13",
       "version": "2.0",

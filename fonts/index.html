@@ -16,9 +16,10 @@
 <meta property="og:image:height" content="630">
 <meta property="twitter:card" content="summary_large_image">
 
-    <title>Translit Tool - Archived Fonts</title>
+    <title data-i18n="page.fonts">Translit Tool - Archived Fonts</title>
     <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="../assets/css/style.css">
+    <script src="../assets/js/i18n.js" defer></script>
     <script src="../assets/js/app.js" defer></script>
     <script src="../assets/js/fonts.js" defer></script>
 </head>
@@ -28,14 +29,14 @@
 
     <!-- Content -->
         <div class="banner-box">
-            <div class="header-title">Archived Fonts</div>
-            <p>In <a>.TTF</a> format. Free to use</p>
+            <div class="header-title" data-i18n="fonts.title">Archived Fonts</div>
+            <p data-i18n="fonts.description">In .TTF format. Free to use</p>
         </div>
-        <label for="font-search" class="visually-hidden">Search fonts</label>
-        <input type="search" id="font-search" class="font-search" placeholder="Filter..." autocomplete="off">
+        <label for="font-search" class="visually-hidden" data-i18n="fonts.filterLabel">Search fonts</label>
+        <input type="search" id="font-search" class="font-search" data-i18n-placeholder="fonts.filterPlaceholder" placeholder="Filter..." autocomplete="off">
         <select id="font-game-select" class="font-search">
         </select>
-        <div class="banner-box" id="font-container">Loading...</div>
+        <div class="banner-box" id="font-container"><span data-i18n="references.loading">Loading...</span></div>
 
     <!-- Footer -->
     <div id="footer-placeholder"></div>

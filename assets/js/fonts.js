@@ -5,6 +5,7 @@ async function loadFonts() {
     const gameSelect = document.getElementById('font-game-select');
     if (!container || !searchInput || !gameSelect) return;
     try {
+        await i18nReady;
         const response = await fetch('../data/games.json');
         if (!response.ok) throw new Error(`games.json failed to load: ${response.status}`);
         const entries = await response.json();
@@ -52,7 +53,7 @@ async function loadFonts() {
             download.href = `../assets/fonts/${filename}`;
             download.download = filename;
             download.className = 'banner-image-box-link';
-            download.textContent = 'Download';
+            setTranslatedText(download, 'fonts.download');
             content.append(title, description, download);
             box.append(preview, content);
             container.appendChild(box);
@@ -70,7 +71,7 @@ async function loadFonts() {
         applyFilters();
     } catch (error) {
         console.error('Error loading fonts:', error);
-        container.textContent = 'fonts failed to load for some reason; Contact the developer';
+        setTranslatedText(container, 'fonts.loadError');
     }
 }
 

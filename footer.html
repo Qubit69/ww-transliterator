@@ -1,11 +1,20 @@
 <footer class="site-footer">
     <div class="footer-banner">
         <div style="text-align: center;">
-            <a href="https://github.com/Qubit69/ww-transliterator">Git Repo</a> | Made by <span>@Yuisu</span>
+            <a href="https://github.com/Qubit69/ww-transliterator" data-i18n="footer.repo">Git Repo</a> | <span data-i18n="footer.madeBy">Made by</span> <span>@Yuisu</span>
             <a href="https://discord.gg/JnUd43sKSF">Discord</a> | <a href="https://x.com/qubit_69">Twitter</a>
         </div>
         <div style="text-align: center;" id="version"></div>
-        <div id="changelog" style="text-align: left; font-size: 0.9rem;"></div>
-        <div style="text-align: left; font-size:0.8rem; color:#999"><span>Disclaimer</span><br>This website is independent and is not affiliated with or<br>endorsed by Kuro Games. All trademarks, logos, and<br> brand names are property of their respective owners.</div>
+        <details class="footer-disclosure">
+            <summary data-i18n="changelog.title">Changelog</summary>
+            <div id="changelog"></div>
+        </details>
+        <div class="footer-disclaimer">
+            <details class="footer-disclosure">
+                <summary data-i18n="footer.privacyPolicy">Privacy policy</summary>
+                <div data-i18n="footer.privacyPolicyText">There is none. All data stays in your browser</div>
+            </details>
+            <span data-i18n="footer.disclaimer">Disclaimer</span><br><span data-i18n="footer.disclaimerLine1">This website is independent and is not affiliated with or</span><br><span data-i18n="footer.disclaimerLine2">endorsed by Kuro Games. All trademarks, logos, and</span><br><span data-i18n="footer.disclaimerLine3">brand names are property of their respective owners.</span>
+        </div>
     </div>
 </footer>

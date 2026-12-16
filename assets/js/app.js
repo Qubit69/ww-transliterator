@@ -56,7 +56,7 @@ function createImg(src, alt = "") {
 //Load header/footer
 async function loadComponent(id, file) {
     try {
-        const response = await fetch(`${siteRoot}${file}`);
+        const response = await fetch(`${siteRoot}${file}`, { cache: 'no-store' });
         if (!response.ok) throw new Error(`Could not load ${file}: ${response.status}`);
         const placeholder = document.getElementById(id);
         if (!placeholder) return;
@@ -77,7 +77,7 @@ async function loadChangelog() {
     const container = document.getElementById('changelog');
     if (!container) return;
     try {
-        const response = await fetch(`${siteRoot}data/changelog.json`);
+        const response = await fetch(`${siteRoot}data/changelog.json`, { cache: 'no-store' });
         if (!response.ok) throw new Error(`Could not load changelog: ${response.status}`);
         const data = await response.json();
         const version = document.getElementById('version');
@@ -87,9 +87,6 @@ async function loadChangelog() {
             return [...(index ? [''] : []), `${entry.date}${version}`, ...entry.changes.map(change => `- ${change}`)];
         });
         container.replaceChildren();
-        const heading = document.createElement('strong');
-        heading.textContent = 'Changelog';
-        container.append(heading, document.createElement('br'), document.createElement('br'));
         lines.forEach((line, index) => {
             if (index) container.appendChild(document.createElement('br'));
             appendFormattedText(container, line);
@@ -101,10 +98,12 @@ async function loadChangelog() {
 
 // Load the header and footer
 async function initSharedPage() {
+    await i18nReady;
     await Promise.all([
         loadComponent('header-placeholder', 'header.html'),
         loadComponent('footer-placeholder', 'footer.html')
     ]);
+    applyTranslations();
     loadChangelog();
 }
 
@@ -117,12 +116,14 @@ async function initTranslit() {
         input: document.getElementById('output-area'),
         visual: document.getElementById('output-grid'),
         bgButton: document.getElementById('toggle-bg-btn'),
+        caseButton: document.getElementById('toggle-case-btn'),
         gridButton: document.getElementById('toggle-grid-btn'),
         backspaceButton: document.getElementById('backspace-btn')
     };
     if (!ui.gameSelect || !ui.select) return;
 
     try {
+        await i18nReady;
         const response = await fetch(`${siteRoot}data/games.json`);
         if (!response.ok) throw new Error(`Could not load games.json: ${response.status}`);
         const entries = await response.json();
@@ -147,7 +148,7 @@ async function initTranslit() {
         await ensureScriptFont(name);
 
         const fragment = document.createDocumentFragment();
-        for (const char of ui.input.value.toUpperCase()) {
+        for (const char of ui.input.value) {
             if (char === ' ') {
                 const spacer = document.createElement('div');
                 spacer.style.cssText = 'display:inline-block;width:20px';
@@ -156,10 +157,11 @@ async function initTranslit() {
                 const lineBreak = document.createElement('div');
                 lineBreak.className = 'line-break';
                 fragment.appendChild(lineBreak);
-            } else if (/[A-Z0-9]/.test(char)) {
+            } else if (/[A-Za-z0-9]/.test(char)) {
                 const glyph = document.createElement('span');
-                glyph.className = `glyph${hasFontGlyph(name, char) ? '' : ' default-font-char'}`;
-                if (hasFontGlyph(name, char)) glyph.style.fontFamily = `"${name}", sans-serif`;
+                const missing = !hasFontGlyph(name, char.toUpperCase());
+                glyph.className = `glyph${missing ? ' default-font-char' : ''}`;
+                if (!missing) glyph.style.fontFamily = `"${name}", sans-serif`;
                 glyph.textContent = char;
                 fragment.appendChild(glyph);
             } else {
@@ -174,15 +176,16 @@ async function initTranslit() {
         if (!scripts[name]) return;
         await ensureScriptFont(name);
         const fragment = document.createDocumentFragment();
-        for (const char of GRID_CHARS) {
+        const tileChars = tileCase === 'lower' ? GRID_CHARS.toLowerCase() : GRID_CHARS;
+        for (const char of tileChars) {
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'tile';
-            const missing = !hasFontGlyph(name, char);
-            card.setAttribute('aria-label', missing ? `${char}, missing from ${name}` : char);
+            const missing = !hasFontGlyph(name, char.toUpperCase());
+            card.setAttribute('aria-label', missing ? t('tile.missing', { char, name }) : char);
             if (missing) {
                 card.classList.add('tile-warn');
-                card.title = `${char} is missing from ${name}`;
+                card.title = t('tile.missing', { char, name });
             }
             const glyph = document.createElement('span');
             glyph.className = 'glyph-tile';
@@ -232,14 +235,21 @@ async function initTranslit() {
     });
     ui.gridButton.addEventListener('click', () => {
         ui.grid.classList.toggle('hidden');
-        ui.gridButton.textContent = ui.grid.classList.contains('hidden') ? 'Show Tiles' : 'Hide Tiles';
+        setTranslatedText(ui.gridButton, ui.grid.classList.contains('hidden') ? 'common.showTiles' : 'common.hideTiles');
+    });
+
+    let tileCase = 'upper';
+    ui.caseButton.addEventListener('click', () => {
+        tileCase = tileCase === 'upper' ? 'lower' : 'upper';
+        setTranslatedText(ui.caseButton, tileCase === 'upper' ? 'common.caps' : 'common.lowercase');
+        renderGrid();
     });
 
     const backgrounds = [
-        ['Change BG', []],
-        ['BG: Black', ['bg-black']],
-        ['BG: White', ['bg-black', 'bg-invert']],
-        ['BG: Green', ['bg-green', 'bg-invert']]
+        ['common.changeBg', []],
+        ['common.bgBlack', ['bg-black']],
+        ['common.bgWhite', ['bg-black', 'bg-invert']],
+        ['common.bgGreen', ['bg-green', 'bg-invert']]
     ];
     let bgState = 0;
     ui.bgButton.addEventListener('click', () => {
@@ -247,13 +257,22 @@ async function initTranslit() {
         const [label, classes] = backgrounds[bgState];
         ui.visual.classList.remove('bg-black', 'bg-invert', 'bg-green');
         ui.visual.classList.add(...classes);
-        ui.bgButton.textContent = label;
+        setTranslatedText(ui.bgButton, label);
+    });
+
+    document.addEventListener('app-language-change', () => {
+        renderGrid();
+        setTranslatedText(ui.gridButton, ui.grid.classList.contains('hidden') ? 'common.showTiles' : 'common.hideTiles');
+        setTranslatedText(ui.bgButton, backgrounds[bgState][0]);
+        setTranslatedText(ui.caseButton, tileCase === 'upper' ? 'common.caps' : 'common.lowercase');
     });
 
     if (Object.keys(scripts).length) await renderGrid();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    initSharedPage();
-    if (document.getElementById('script-select')) initTranslit();
+    initSharedPage().catch(error => console.error('Failed to initialize shared page.', error));
+    if (document.getElementById('script-select')) {
+        initTranslit().catch(error => console.error('Failed to initialize the transliterator.', error));
+    }
 });

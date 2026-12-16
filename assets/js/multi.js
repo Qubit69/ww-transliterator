@@ -10,6 +10,7 @@ async function initMultiScriptPage() {
     if (!ui.gameSelect || !ui.scriptSelect || !ui.input || !ui.output) return;
 
     try {
+        await i18nReady;
         const response = await fetch(`${siteRoot}data/games.json`);
         if (!response.ok) throw new Error(`Could not load games.json: ${response.status}`);
         const entries = await response.json();
@@ -56,7 +57,7 @@ async function initMultiScriptPage() {
                 const grid = document.createElement('div');
                 grid.className = 'output-grid';
                 grid.classList.add(...backgroundClasses);
-                for (const char of ui.input.value.toUpperCase()) {
+                for (const char of ui.input.value) {
                     if (char === ' ') {
                         const spacer = document.createElement('div');
                         spacer.style.cssText = 'display:inline-block;width:20px';
@@ -65,9 +66,9 @@ async function initMultiScriptPage() {
                         const lineBreak = document.createElement('div');
                         lineBreak.className = 'line-break';
                         grid.appendChild(lineBreak);
-                    } else if (/[A-Z0-9]/.test(char)) {
+                    } else if (/[A-Za-z0-9]/.test(char)) {
                         const glyph = document.createElement('span');
-                        const missing = scripts[name].missingGlyphs.includes(char);
+                        const missing = scripts[name].missingGlyphs.includes(char.toUpperCase());
                         glyph.className = `glyph${missing ? ' default-font-char' : ''}`;
                         if (!missing) glyph.style.fontFamily = `"${name}", sans-serif`;
                         glyph.textContent = char;
@@ -99,10 +100,10 @@ async function initMultiScriptPage() {
         }
 
         const backgrounds = [
-            ['Change BG', []],
-            ['BG: Black', ['bg-black']],
-            ['BG: White', ['bg-black', 'bg-invert']],
-            ['BG: Green', ['bg-green', 'bg-invert']]
+            ['common.changeBg', []],
+            ['common.bgBlack', ['bg-black']],
+            ['common.bgWhite', ['bg-black', 'bg-invert']],
+            ['common.bgGreen', ['bg-green', 'bg-invert']]
         ];
         let backgroundState = 0;
 
@@ -124,14 +125,19 @@ async function initMultiScriptPage() {
                 grid.classList.remove('bg-black', 'bg-invert', 'bg-green');
                 grid.classList.add(...classes);
             });
-            ui.bgButton.textContent = label;
+            setTranslatedText(ui.bgButton, label);
+        });
+
+        document.addEventListener('app-language-change', () => {
+            renderPreviews();
+            if (ui.bgButton) setTranslatedText(ui.bgButton, backgrounds[backgroundState][0]);
         });
 
         updateScriptOptions();
         await renderPreviews();
     } catch (error) {
         console.error('Failed to initialize the multi-script page.', error);
-        ui.output.textContent = 'Could not load scripts for comparison.';
+        setTranslatedText(ui.output, 'multi.loadError');
     }
 }
 
